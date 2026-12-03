@@ -1,0 +1,10 @@
+.DS_Store
+work/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+*.ipa
+*.p12
+*.mobileprovision
+
