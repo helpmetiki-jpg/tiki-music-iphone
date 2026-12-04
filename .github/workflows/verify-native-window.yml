@@ -1,0 +1,26 @@
+name: Verify native iPhone window
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-window:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Test native iPhone host
+        run: bash scripts/test-simulator.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: native-iPhone-window
+          path: |
+            work/native-smoke/*.png
+            work/native-smoke/*.json
+            work/native-smoke/*.log
+            work/native-smoke/*.txt
+          retention-days: 1
+          if-no-files-found: warn

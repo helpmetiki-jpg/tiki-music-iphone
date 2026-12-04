@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiki native window smoke</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; background: #101216; color: #f4ead6; font: 17px -apple-system, sans-serif; }
+  main { position: fixed; inset: 0; height: 100dvh; padding: calc(24px + env(safe-area-inset-top)) 24px; background: #101216; }
+  h1 { font-size: 28px; }
+  #status { line-height: 1.6; white-space: pre-line; }
+  nav { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr); height: calc(64px + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom); background: #d9b46b; color: #101216; }
+  nav button { border: 0; background: transparent; color: inherit; font: inherit; min-height: 44px; }
+</style>
+<main id="app">
+  <h1>Tiki native host</h1>
+  <p>Generic local HTTPS window check</p>
+  <p id="status">Waiting for the native window…</p>
+</main>
+<nav aria-label="Music navigation"><button>Home</button><button>Search</button><button>Library</button></nav>
+<script>
+  const runId = __SMOKE_RUN_ID__;
+  function report(phase) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)";
+    document.body.append(probe);
+    const style = getComputedStyle(probe);
+    const safe = { top: parseFloat(style.paddingTop) || 0, bottom: parseFloat(style.paddingBottom) || 0 };
+    probe.remove();
+    const bounds = element => {
+      const { top, bottom, height, width } = element.getBoundingClientRect();
+      return { top, bottom, height, width };
+    };
+    const metric = {
+      version: 1, runId, phase, userAgent: navigator.userAgent,
+      standalone: navigator.standalone === true || matchMedia("(display-mode: standalone)").matches,
+      screen: { width: screen.width, height: screen.height },
+      inner: { width: innerWidth, height: innerHeight },
+      visual: { width: visualViewport.width, height: visualViewport.height, offsetTop: visualViewport.offsetTop, scale: visualViewport.scale },
+      nav: bounds(document.querySelector("nav")), app: bounds(document.querySelector("main")),
+      document: { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
+      safe, scrollY,
+    };
+    document.getElementById("status").textContent =
+      `Screen ${screen.width} × ${screen.height}\nNative window ${innerWidth} × ${innerHeight}\nBottom navigation ends at ${metric.nav.bottom}\nSafe areas ${safe.top} / ${safe.bottom}`;
+    fetch("/metrics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metric) }).catch(() => {});
+  }
+  [0, 250, 1000, 2000].forEach(delay => setTimeout(() => report("settled"), delay));
+  addEventListener("resize", () => report("resize"));
+</script>
+</html>
