@@ -16,6 +16,12 @@ The workflow `Build Tiki Music iPhone` runs the same build on a standard GitHub 
 
 The result is `work/TikiMusic-unsigned.ipa`, an unsigned iPhone device build. It must be signed for your device before installation. A simulator build cannot be sideloaded onto a phone.
 
+## Check the native window
+
+Run `bash scripts/test-simulator.sh` on the Mac, or dispatch `Verify native iPhone window`. The check builds and launches the actual simulator app on a disposable iPhone 16 Plus. A generic local HTTPS page reports the screen, document, visual viewport, safe areas and bottom navigation bounds. It checks that the 430 by 932 window reaches the bottom without entering PWA standalone mode.
+
+The test trusts a temporary local certificate only inside its disposable simulator, then deletes that simulator. It uses no personal server or Apple account. Metrics, logs and a screenshot are saved under `work/native-smoke`. This verifies the host window; real Music playback and physical iPhone acceptance remain separate checks.
+
 ## Connect and install
 
 Use a device signing tool on Windows and your own Apple account. Enter Apple credentials only into that tool's official sign-in flow. No account credentials belong in this repository or its build.
