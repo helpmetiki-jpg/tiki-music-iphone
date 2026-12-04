@@ -55,6 +55,10 @@ def problems(report):
         failures.append(f"Navigation does not reach the native viewport bottom: {bottom}")
     if report.get("scrollY") != 0:
         failures.append("The outer document has scrolled")
+    for side, minimum in [("top", 44), ("bottom", 20)]:
+        inset = report.get("safe", {}).get(side)
+        if not isinstance(inset, (int, float)) or not math.isfinite(inset) or inset < minimum:
+            failures.append(f"Native {side} safe area has not settled: {inset}")
     return failures
 
 
